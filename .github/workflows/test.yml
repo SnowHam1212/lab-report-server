@@ -1,5 +1,7 @@
 name: test
-on: push
+on:
+  push:
+    paths-ignore: ['**.md']
 permissions:
   contents: read
 jobs:
