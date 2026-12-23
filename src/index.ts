@@ -1,4 +1,5 @@
 import bolt from '@slack/bolt';
+import { checkTokens } from './check-tokens.ts';
 import { checkTagSecret, config } from './config.ts';
 import { openDb } from './db.ts';
 import { Devices } from './devices.ts';
@@ -7,8 +8,12 @@ import { Reports } from './reports.ts';
 import { registerSlack, slackFileFetcher } from './slack.ts';
 import { createWeb } from './web.ts';
 
-if (!config.appToken) { console.error('.env の SLACK_APP_TOKEN が空です。'); process.exit(1); }
 if (config.publicUrl) checkTagSecret();
+const problems = await checkTokens(config.botToken, config.appToken);
+if (problems.length) {
+  console.error(['Slackにつなげませんでした。.env を直して、もう一度 npm start を実行してください。', ...problems.map((p) => `・${p}`)].join('\n'));
+  process.exit(1);
+}
 
 const db = openDb(config.dbPath);
 const app = new bolt.App({ token: config.botToken, appToken: config.appToken, socketMode: true });
