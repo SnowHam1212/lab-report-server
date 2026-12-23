@@ -35,13 +35,16 @@
 
 ## 4. サーバーを動かす
 
-**コマンドプロンプト**でこのフォルダを開き、次を実行します（PowerShellでは、設定によって `npm` が止められることがあります）。
+**Git Bash**（またはコマンドプロンプト）でこのフォルダを開き、次を実行します。PowerShellでは、設定によって `npm` が止められることがあります。
 
-```bat
+```bash
 npm install
-copy .env.example .env
+cp .env.example .env
 notepad .env
 ```
+
+- コマンドプロンプトでは、`cp` の代わりに `copy` を使います。
+- `npm install` で `esbuild` の `install-scripts` について警告が出ても、そのまま進めて大丈夫です。
 
 メモ帳で3つの項目を埋めて保存します。`PUBLIC_URL` と `TAG_SECRET` は空のままにします。
 
@@ -53,7 +56,7 @@ PROGRESS_CHANNEL=C...
 
 起動します。
 
-```bat
+```bash
 npm start
 ```
 
@@ -80,9 +83,9 @@ npm start
 PC版はまだないので、代わりにテスト用の下書きを送ります。
 
 1. Slackで自分のプロフィールを開き、「⋮」→ **メンバーIDをコピー** を選びます（`U` で始まる文字列）。
-2. サーバーを動かしたまま、別のコマンドプロンプトで実行します。
+2. サーバーを動かしたまま、別のウィンドウで実行します。
 
-```bat
+```bash
 npm run demo-draft -- U0XXXXXXX
 ```
 
@@ -90,7 +93,7 @@ DMに「根拠を見る」ボタンの付いた下書きが届きます。
 
 ## 7. NFCタグの画面を試す（任意）
 
-1. [cloudflared](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) を入れ、別のコマンドプロンプトで `cloudflared tunnel --url http://localhost:3000` を実行します。
+1. [cloudflared](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) を入れ、別のウィンドウで `cloudflared tunnel --url http://localhost:3000` を実行します。
 2. 表示された `https://....trycloudflare.com` を `.env` の `PUBLIC_URL` に書きます。
 3. `npm start` をやり直します。`TAG_SECRET` の例が表示されるので、`.env` に書いてもう一度起動します。
 4. 「NFCタグに書き込むURL」をスマホのSafariかChromeで開きます。出てきた6桁の番号をBotのDMに送り、ブラウザに戻ると「入室しました」と出ます。
