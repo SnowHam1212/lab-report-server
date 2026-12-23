@@ -5,6 +5,9 @@ export const MAX_TEXT = 2800;
 export const neutralize = (mrkdwn: string) =>
   mrkdwn.replace(/<!(channel|here|everyone)(\|[^>]*)?>/g, '@\u200b$1').replace(/<!subteam\^[^>|]*(?:\|@?([^>]*))?>/g, '@\u200b$1');
 
+/** ただの文字 → mrkdwn。メンションもリンクも働かせない */
+export const escapeText = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
 /** mrkdwn → 入力欄に出す文字 */
 export const toInput = (mrkdwn: string) =>
   mrkdwn.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -12,6 +15,6 @@ export const toInput = (mrkdwn: string) =>
 /** 入力欄の文字 → mrkdwn。メンションとリンクの書式だけは生かす */
 export const fromInput = (input: string) =>
   neutralize(
-    input.trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    escapeText(input.trim())
       .replace(/&lt;([@#][A-Z0-9]+(?:\|[^&\n]*)?|https?:\/\/[^\s]+?)&gt;/g, '<$1>'),
   );

@@ -13,6 +13,7 @@
     "test": "tsx --test test/*.test.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@slack/bolt": "^5.2.1",
     "tsx": "^4.23.16"
   },

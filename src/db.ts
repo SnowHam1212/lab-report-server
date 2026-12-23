@@ -35,6 +35,16 @@ export function openDb(path: string): Db {
       posted_files TEXT NOT NULL DEFAULT '[]',
       note TEXT
     );
+    CREATE TABLE IF NOT EXISTS logs (                 -- PCから届いた生の作業ログ。期限が来たら消す
+      id INTEGER PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES members(user_id),
+      start INTEGER NOT NULL, end INTEGER NOT NULL,
+      body TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending',         -- pending / done / skipped（報告する作業がなかった）
+      attempts INTEGER NOT NULL DEFAULT 0,
+      next_at INTEGER NOT NULL DEFAULT 0,
+      UNIQUE (user_id, start)
+    );
     CREATE TABLE IF NOT EXISTS edits (
       report_id INTEGER NOT NULL, before TEXT NOT NULL, after TEXT NOT NULL, at INTEGER NOT NULL
     );

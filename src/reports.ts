@@ -68,7 +68,7 @@ export class Reports {
     const posted: string[] = [];
     let note: string | null = null;
     try {
-      const thread_ts = await this.dayThread(r.user_id);
+      const thread_ts = await this.dayThread(r.user_id, r.period_start);
       const res = await this.slack.chat.postMessage({
         channel: this.channel, thread_ts, text: postText(r), unfurl_links: false, unfurl_media: false,
       });
@@ -168,10 +168,9 @@ export class Reports {
     this.db.prepare('UPDATE reports SET text = ? WHERE id = ?').run(text, id);
   }
 
-  /** その日の親メッセージ。同時に2件来ても1つだけ作る */
-  private dayThread(user: string): Promise<string> {
-    const now = this.now();
-    const day = dayKey(now);
+  /** 作業した日の親メッセージ。同時に2件来ても1つだけ作る */
+  private dayThread(user: string, at: number): Promise<string> {
+    const day = dayKey(at);
     const saved = this.db.prepare('SELECT ts FROM day_threads WHERE user_id = ? AND day = ?').get(user, day);
     if (saved) return Promise.resolve(saved.ts as string);
     const key = `${user}/${day}`;
@@ -179,7 +178,7 @@ export class Reports {
     if (!pending) {
       pending = (async () => {
         const name = getMember(this.db, user)!.name.replace(/[&<>]/g, '');
-        const res = await this.slack.chat.postMessage({ channel: this.channel, text: `📋 ${name}さんの稼働報告（${monthDay(now)}）` });
+        const res = await this.slack.chat.postMessage({ channel: this.channel, text: `📋 ${name}さんの稼働報告（${monthDay(at)}）` });
         this.db.prepare('INSERT INTO day_threads (user_id, day, ts) VALUES (?, ?, ?)').run(user, day, res.ts!);
         return res.ts!;
       })().finally(() => this.threads.delete(key));

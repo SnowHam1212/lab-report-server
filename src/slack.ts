@@ -29,8 +29,8 @@ export function registerSlack(app: App, deps: { reports: Reports; presence: Pres
     if (!files.length && /^\d{6}$/.test(code)) {
       await reports.ensureMember(m.user);
       await say(devices.claim(code, m.user, now())
-        ? '📱 スマホを登録しました。ブラウザの画面に戻ると、入退室が記録されます。身に覚えのない番号なら、管理者に知らせてください。'
-        : 'この番号は使えません。タグをもう一度かざして、新しい番号を送ってください。');
+        ? '✅ 登録しました。番号が出ていた画面に戻ってください。身に覚えのない番号なら、管理者に知らせてください。'
+        : 'この番号は使えません。画面で新しい番号を出して、もう一度送ってください。');
       return;
     }
     if (!text && !files.length) return;

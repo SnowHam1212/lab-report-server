@@ -16,6 +16,10 @@ export const config = {
   publicUrl: (process.env.PUBLIC_URL ?? '').replace(/\/+$/, ''),
   tagSecret: process.env.TAG_SECRET ?? '',
   port: Number(process.env.PORT || 3000),
+  /** 空なら、AIを使わず使ったアプリの一覧だけを報告にする */
+  anthropicKey: process.env.ANTHROPIC_API_KEY?.trim() ?? '',
+  model: process.env.SUMMARY_MODEL?.trim() || 'claude-haiku-5-5',
+  reportMinutes: Math.min(240, Math.max(1, Number(process.env.REPORT_MINUTES) || 20)),
   dbPath: process.env.DB_PATH || 'data/lab-report.db',
 };
 

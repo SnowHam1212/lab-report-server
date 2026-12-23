@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'">
+<title>稼働報告</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f6f4;--fg:#1c2420;--sub:#5b6660;--line:#c9d0cb;--on:#1f7a4d;--onfg:#fff;--warn:#9a5b00}
+@media(prefers-color-scheme:dark){:root{--bg:#151a17;--fg:#edf1ee;--sub:#a3aea7;--line:#3a443e;--on:#5fc793;--onfg:#10241a;--warn:#e7ad55}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;padding:24px;background:var(--bg);color:var(--fg);font:15px/1.7 "Yu Gothic UI","Meiryo",system-ui,sans-serif}
+h1{font-size:26px;line-height:1.3;margin:0 0 4px}h2{font-size:15px;margin:28px 0 6px}
+p,ul{margin:0 0 12px}ul{padding-left:1.3em}.sub{color:var(--sub)}.warn{color:var(--warn)}.on{color:var(--on)}
+button{min-height:40px;padding:0 20px;font:inherit;border:1px solid var(--line);border-radius:8px;background:none;color:inherit;cursor:pointer}
+button.main{background:var(--on);border-color:var(--on);color:var(--onfg);font-weight:600}
+button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--on);outline-offset:2px}
+.code{font:600 42px/1.3 Consolas,monospace;letter-spacing:.12em}
+table{width:100%;border-collapse:collapse;table-layout:fixed}td{padding:6px 0;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+td:last-child{width:64px;text-align:right;color:var(--sub);font-variant-numeric:tabular-nums}
+label{display:block;margin:12px 0 4px}input,textarea{width:100%;padding:8px;font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:8px}
+summary{cursor:pointer;margin-top:28px;font-weight:600}
+</style></head><body>
+<section id="consent" hidden>
+  <h1>PCの作業を記録して報告します</h1>
+  <p>使っているウィンドウを記録し、20分ごとを目安に下書きをSlackのDMに届けます。</p>
+  <h2>集めて、サーバーに送るもの</h2>
+  <ul><li>手前にあるウィンドウのアプリ名と題名、使った時間</li><li>離席していた時間</li></ul>
+  <p class="sub">題名の中のメールアドレスや電話番号などは、送る前に伏せ字にします。AI要約がオンのサーバーでは、この記録がAI（Claude API）にも送られます。サーバーの生の記録は7日で消えます。</p>
+  <h2>集めないもの</h2>
+  <ul><li>画面の画像、キー入力、ファイルの中身</li><li>「記録しないアプリ」と「記録しない単語」に当てはまるウィンドウ</li></ul>
+  <p>いつでも一時停止できます。下書きに10分反応がないと、自動でチャンネルに投稿されます。</p>
+  <button class="main" id="agree">同意して始める</button>
+</section>
+<section id="connecting" hidden><h1>サーバーにつないでいます</h1><p class="sub">つながらないときは、サーバーが動いているか確かめてください。</p></section>
+<section id="codebox" hidden>
+  <h1>このPCを登録します</h1>
+  <div class="code" id="code"></div>
+  <p>この番号を、Slackの「report」アプリにメッセージで送ってください。登録すると記録が始まります。</p>
+</section>
+<section id="running" hidden>
+  <h1 id="title" role="status"></h1>
+  <p class="sub" id="detail"></p>
+  <button id="pause"></button>
+  <h2>この区間の記録</h2>
+  <p class="sub">次の区切りで、下の内容がサーバーに送られます。</p>
+  <table><tbody id="rows"></tbody></table>
+</section>
+<p class="warn" id="warn" role="alert" hidden></p>
+<details id="settings" hidden><summary>設定</summary>
+  <label for="apps">記録しないアプリ（1行に1つ）</label><textarea id="apps" rows="5"></textarea>
+  <label for="words">記録しない単語（題名に含まれていたら記録しません）</label><textarea id="words" rows="5"></textarea>
+  <label for="url">サーバーのURL</label><input id="url" spellcheck="false">
+  <p></p><button id="save">保存</button> <span id="saved" class="sub" role="status"></span>
+</details>
+<script src="app.js"></script>
+</body></html>

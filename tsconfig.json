@@ -4,5 +4,6 @@
     "strict": true, "noUncheckedIndexedAccess": true, "skipLibCheck": true,
     "noEmit": true, "allowImportingTsExtensions": true, "types": ["node"]
   },
+  "exclude": ["desktop"],
   "include": ["src", "test"]
 }

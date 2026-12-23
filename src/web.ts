@@ -1,5 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { handleApi, type ApiDeps } from './api.ts';
 import type { Devices } from './devices.ts';
 import type { Presence, PresenceLog } from './presence.ts';
 import { hhmm } from './time.ts';
@@ -15,10 +16,11 @@ const same = (a: string, b: string) => {
  * 記録したあとは /me に移る。スマホがタブを復元しても、もう一度記録されないようにするため。
  */
 export function createWeb(opts: {
-  tagSecret: string; secure: boolean; presence: PresenceLog; devices: Devices;
+  /** 空ならタグのページは出さない */
+  tagSecret: string; api?: ApiDeps; secure: boolean; presence: PresenceLog; devices: Devices;
   onChange?: (user: string) => void; now?: () => number;
 }) {
-  const { tagSecret, secure, presence, devices, onChange, now = Date.now } = opts;
+  const { tagSecret, api, secure, presence, devices, onChange, now = Date.now } = opts;
 
   const json = (res: ServerResponse, body: unknown, status = 200) => {
     res.writeHead(status, { 'content-type': 'application/json; charset=utf-8' }).end(JSON.stringify(body));
@@ -30,11 +32,12 @@ export function createWeb(opts: {
     res.setHeader('referrer-policy', 'no-referrer');
     res.setHeader('x-robots-tag', 'noindex');
     const path = new URL(req.url ?? '/', 'http://localhost').pathname;
+    if (api && path.startsWith('/api/')) return void handleApi(req, res, path, api);
     const token = req.headers.cookie?.match(new RegExp(`(?:^|;\\s*)${COOKIE}=([\\w-]+)`))?.[1];
     const tag = path.match(/^\/t\/([\w-]+)(\/tap)?$/);
     const user = devices.owner(token);
 
-    if (tag && !same(tag[1]!, tagSecret)) return void res.writeHead(404).end();
+    if (tag && (!tagSecret || !same(tag[1]!, tagSecret))) return void res.writeHead(404).end();
     if (req.method === 'GET' && ((tag && !tag[2]) || path === '/me')) {
       return void res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(PAGE);
     }
