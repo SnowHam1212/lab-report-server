@@ -90,7 +90,7 @@ function status(){return call('/me/status').then(render).catch(()=>fail(status))
 async function tap(){try{
   const s=await call(tag+'/tap','POST');
   if(!s.code){history.replaceState(null,'','/me');return render(s)}
-  show('スマホを登録します','この番号を、Slackの「稼働報告」アプリにメッセージで送ってください。登録は最初の1回だけです。');
+  show('スマホを登録します','この番号を、Slackの「report」アプリにメッセージで送ってください。登録は最初の1回だけです。');
   $('c').textContent=s.code;$('c').hidden=false;
   const until=Date.now()+6e5;
   (async function wait(){

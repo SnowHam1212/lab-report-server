@@ -1,8 +1,8 @@
 {
-  "display_information": { "name": "稼働報告", "description": "スマホからの稼働報告とラボの入退室記録" },
+  "display_information": { "name": "report", "description": "スマホからの稼働報告とラボの入退室記録" },
   "features": {
     "app_home": { "home_tab_enabled": true, "messages_tab_enabled": true, "messages_tab_read_only_enabled": false },
-    "bot_user": { "display_name": "稼働報告", "always_online": true }
+    "bot_user": { "display_name": "report", "always_online": true }
   },
   "oauth_config": {
     "scopes": { "bot": ["chat:write", "im:write", "im:history", "users:read", "files:read", "files:write"] }
